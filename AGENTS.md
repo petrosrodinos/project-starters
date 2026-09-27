@@ -2,9 +2,13 @@
 
 @.cursor/rules/api-code-structure-and-best-practices.mdc
 
-## App rules (`app/**`)
+## App rules — HeroUI starter (`app/**`)
 
 @.cursor/rules/app-code-structure-and-best-practices.mdc
+
+## App rules — shadcn/ui starters (`react-starter/**`, `nextjs-app/**`)
+
+@.cursor/rules/app-shadcn-code-structure-and-best-practices.mdc
 
 ## Local development
 

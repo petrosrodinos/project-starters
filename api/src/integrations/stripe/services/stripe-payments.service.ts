@@ -18,7 +18,7 @@ export class StripePaymentsService {
 
         const session = await this.stripe.checkout.sessions.create(
             {
-                payment_method_types: ["card"],
+                allowed_payment_method_types: ["card"],
                 customer_email: client_email,
                 line_items: [
                     {
@@ -150,7 +150,7 @@ export class StripePaymentsService {
 
     async getTransfer(transfer_id: string, stripe_account_id?: string): Promise<any> {
         try {
-            const transfer = await this.stripe.transfers.retrieve(transfer_id, stripe_account_id ? { stripeAccount: stripe_account_id } : undefined);
+            const transfer = await this.stripe.transfers.retrieve(transfer_id, {}, stripe_account_id ? { stripeAccount: stripe_account_id } : undefined);
 
             return transfer
         } catch (error) {
@@ -182,6 +182,7 @@ export class StripePaymentsService {
 
             const bt = await this.stripe.balanceTransactions.retrieve(
                 balance_transaction_id,
+                {},
                 stripe_account_id ? { stripeAccount: stripe_account_id } : undefined
             );
 

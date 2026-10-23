@@ -5,7 +5,7 @@ import { validateEnv, EnvConfig } from './env.validation';
 
 @Module({
     imports: [
-        NestConfigModule.forRoot<EnvConfig>({
+        NestConfigModule.forRoot({
             isGlobal: true,
             envFilePath: [`.env.${process.env.NODE_ENV || 'local'}`],
             ignoreEnvFile: process.env.NODE_ENV === 'production',

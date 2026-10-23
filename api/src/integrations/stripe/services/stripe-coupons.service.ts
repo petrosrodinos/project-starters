@@ -8,6 +8,7 @@ import {
     StripePromotionCode,
     UpdatePromotionCodeRequest,
     CreatePromotionCodeRequest,
+    StripeCouponDuration,
 } from '../interfaces/stripe-coupons.interface';
 
 @Injectable()
@@ -52,7 +53,7 @@ export class StripeCouponsService {
         stripe_account_id: string | undefined,
     ): Promise<StripeCoupon> {
         try {
-            const coupon = await this.stripe.coupons.retrieve(coupon_id, {
+            const coupon = await this.stripe.coupons.retrieve(coupon_id, {}, {
                 stripeAccount: stripe_account_id ?? undefined,
             });
 
@@ -108,9 +109,7 @@ export class StripeCouponsService {
         stripe_account_id?: string | undefined,
     ): Promise<StripeCoupon[]> {
         try {
-            const coupons = await this.stripe.coupons.list(
-                { stripeAccount: stripe_account_id ?? undefined },
-            );
+            const coupons = await this.stripe.coupons.list({}, { stripeAccount: stripe_account_id ?? undefined });
 
             return coupons.data.map(this.mapCoupon);
         } catch (error) {
@@ -127,7 +126,7 @@ export class StripeCouponsService {
         stripe_account_id: string | undefined,
     ): Promise<StripeCoupon> {
         try {
-            const existing = await this.stripe.coupons.retrieve(coupon_id, {
+            const existing = await this.stripe.coupons.retrieve(coupon_id, {}, {
                 stripeAccount: stripe_account_id ?? undefined,
             });
 
@@ -209,7 +208,7 @@ export class StripeCouponsService {
         stripe_account_id?: string,
     ): Promise<StripePromotionCode> {
         try {
-            const promo = await this.stripe.promotionCodes.retrieve(promotion_code_id, {
+            const promo = await this.stripe.promotionCodes.retrieve(promotion_code_id, {}, {
                 stripeAccount: stripe_account_id ?? undefined,
             });
             return this.mapPromotionCode(promo);
@@ -318,7 +317,7 @@ export class StripeCouponsService {
             amount_off: coupon.amount_off ? coupon.amount_off / 100 : undefined,
             percent_off: coupon.percent_off ?? undefined,
             currency: coupon.currency ?? undefined,
-            duration: coupon.duration,
+            duration: coupon.duration as StripeCouponDuration,
             duration_in_months: coupon.duration_in_months ?? undefined,
             max_redemptions: coupon.max_redemptions ?? undefined,
             redeem_by: coupon.redeem_by ?? undefined,

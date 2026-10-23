@@ -21,7 +21,7 @@ export class StripeConfig {
             }
 
             this.stripeClient = new Stripe(secretKey, {
-                apiVersion: '2025-12-15.clover',
+                apiVersion: '2026-09-30.endive',
             });
 
             this.logger.debug('Stripe initialized');

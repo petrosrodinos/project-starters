@@ -19,7 +19,7 @@ export class CreateJwtService {
 
 
         const token = await this.jwt.signAsync(payload, {
-            expiresIn: this.expiration,
+            expiresIn: this.expiration as any,
             secret: this.secret,
         });
 

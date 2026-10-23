@@ -183,7 +183,7 @@ export class StripeProductsService {
 
     async getProduct(product_id: string, stripe_account_id: string | undefined): Promise<StripeProduct> {
         try {
-            const product = await this.stripe.products.retrieve(product_id, {
+            const product = await this.stripe.products.retrieve(product_id, {}, {
                 stripeAccount: stripe_account_id ?? undefined,
             });
 
@@ -204,7 +204,7 @@ export class StripeProductsService {
 
     async getPrice(price_id: string, stripe_account_id: string | undefined): Promise<StripePrice> {
         try {
-            const price = await this.stripe.prices.retrieve(price_id, {
+            const price = await this.stripe.prices.retrieve(price_id, {}, {
                 stripeAccount: stripe_account_id ?? undefined,
             });
 

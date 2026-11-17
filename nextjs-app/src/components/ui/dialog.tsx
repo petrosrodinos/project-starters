@@ -7,8 +7,20 @@ import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
 import { XIcon } from "lucide-react"
 
-function Dialog({ ...props }: DialogPrimitive.Root.Props) {
-  return <DialogPrimitive.Root data-slot="dialog" {...props} />
+function Dialog({
+  closeOnOutsideClick = false,
+  ...props
+}: DialogPrimitive.Root.Props & {
+  /** Close the dialog when clicking the backdrop / outside the content. Default: false. */
+  closeOnOutsideClick?: boolean
+}) {
+  return (
+    <DialogPrimitive.Root
+      data-slot="dialog"
+      disablePointerDismissal={!closeOnOutsideClick}
+      {...props}
+    />
+  )
 }
 
 function DialogTrigger({ ...props }: DialogPrimitive.Trigger.Props) {

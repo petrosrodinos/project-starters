@@ -258,6 +258,7 @@ Current shared primitives (extend this list as new ones land). Standard shadcn p
 | `toast.tsx` / `toaster.tsx` | Mutation feedback (via `toast()` from `@/hooks/use-toast`) | ✓ | ✓ (`toast.tsx`) |
 | `skeleton.tsx` | Loading placeholders | ✓ | ✓ |
 | `confirmation-dialog.tsx` | Destructive confirmations (delete, disconnect) via shadcn `Dialog` | ✓ | add (copy from react-starter) |
+| `unsaved-changes-dialog.tsx` + `@/hooks/use-unsaved-changes-guard` | "Unsaved changes" warning when closing a modal whose form is dirty | ✓ | ✓ |
 | `select.tsx` / `select-dropdown.tsx` | Single-value pickers (`select-dropdown` wraps `Select` for forms) | ✓ | `select.tsx` |
 | `table.tsx` | Data tables | ✓ | ✓ |
 | `sheet.tsx` | Side panels (details, logs) | ✓ | ✓ |
@@ -333,8 +334,21 @@ Use `Dialog` from `@/components/ui/dialog` for every modal. Keep open state in t
 
 ```tsx
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import UnsavedChangesDialog from "@/components/ui/unsaved-changes-dialog";
+import { useUnsavedChangesGuard } from "@/hooks/use-unsaved-changes-guard";
 
-<Dialog open={open} onOpenChange={(o) => !mutation.isPending && setOpen(o)}>
+const form = useForm<Values>({ ... });
+
+const { requestClose, dialogProps } = useUnsavedChangesGuard({
+  isDirty: form.formState.isDirty,
+  disabled: mutation.isPending,
+  onClose: () => {
+    form.reset();
+    setOpen(false);
+  },
+});
+
+<Dialog open={open} onOpenChange={(o) => (o ? setOpen(true) : requestClose())}>
   <DialogContent className="max-w-md">
     <DialogHeader>
       <DialogTitle>Title</DialogTitle>
@@ -342,17 +356,20 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
     </DialogHeader>
     {/* body / form */}
     <DialogFooter>
-      <Button variant="outline" onClick={() => setOpen(false)} disabled={mutation.isPending}>Cancel</Button>
+      <Button variant="outline" onClick={requestClose} disabled={mutation.isPending}>Cancel</Button>
       <Button type="submit" loading={mutation.isPending}>Save</Button>
     </DialogFooter>
   </DialogContent>
 </Dialog>
+<UnsavedChangesDialog {...dialogProps} />
 ```
 
 Rules:
 
 - Every `DialogContent` has a `DialogTitle` (screen readers require it; use `className="sr-only"` if it must be hidden)
-- Block closing (`onOpenChange` guard) while a mutation inside the dialog is in flight
+- Block closing while a mutation inside the dialog is in flight (`disabled` option of `useUnsavedChangesGuard`, or an `onOpenChange` guard for dialogs without a form)
+- **Backdrop clicks do not close dialogs.** `Dialog` has a `closeOnOutsideClick` prop that defaults to `false`; only set it to `true` for read-only/informational dialogs with nothing to lose
+- **Every modal that contains a form (or any user-entered data) must warn before discarding changes.** Use `useUnsavedChangesGuard` + `UnsavedChangesDialog` as above, and route **every** close path (the X button, Esc, Cancel, `onOpenChange(false)`) through `requestClose`. Pass the form's dirty state as `isDirty` (`form.formState.isDirty`; for non-RHF state, compare against the initial values). A successful submit closes the dialog directly (`setOpen(false)` + `form.reset()`), not via `requestClose`. Never build a one-off "unsaved changes" modal
 - For destructive confirms, reuse `ConfirmationDialog`
 - Side panels (logs, details) use `Sheet`; command palettes use `CommandDialog`
 
@@ -546,6 +563,8 @@ When adding a new route, **always add it to `routes.ts` first**, then reference 
 | Confirm deletes/disconnects with `ConfirmationDialog`        | Delete or disconnect immediately without confirmation  |
 | Use page state + `ConfirmationDialog` for destructive UX     | Build a custom confirm modal per page                 |
 | Use shadcn `Dialog` with a `DialogTitle` for every modal       | Build modals from raw divs or omit `DialogTitle`     |
+| Guard form modals with `useUnsavedChangesGuard` + `UnsavedChangesDialog` | Close a dirty form modal silently or build a custom unsaved-changes modal |
+| Keep `closeOnOutsideClick` at its default (`false`) for form dialogs | Let a backdrop click close a modal with user input |
 | Use shadcn `Table` / `TableHeader` / `TableRow` / `TableCell`  | Hand-roll table markup when a data table is needed   |
 | Use shadcn `Select` / `Popover`+`Command` / `DropdownMenu` / `ContextMenu` for every dropdown | Use plain HTML `<select>`/`<option>` or a hand-rolled dropdown |
 | Put `<Label>` inside `<Select>` or use `aria-label`            | Leave `Select` unlabeled or label as sibling only    |

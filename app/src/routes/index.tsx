@@ -1,20 +1,16 @@
-import { Routes as ReactRoutes, Route, Navigate } from "react-router-dom";
-import { Routes } from "@/routes/routes";
+import { Routes, Route, Navigate } from "react-router-dom";
+import { Routes as RoutePaths } from "@/routes/routes";
 import ProtectedRoute from "@/routes/protected-route";
 import SignIn from "@/pages/auth/pages/sign-in";
 import SignUp from "@/pages/auth/pages/sign-up";
-import ForgotPassword from "@/pages/auth/pages/forgot-password";
-import ResetPassword from "@/pages/auth/pages/reset-password";
 import AuthLayout from "@/pages/auth/layout";
-import DashboardLayout from "@/pages/dashboard/layout";
-import DashboardHome from "@/pages/dashboard";
 import AdminLayout from "@/pages/admin/layout";
 import AdminHealthPage from "@/pages/admin/pages/health";
 import { RoleTypes } from "@/features/user/interfaces/user.interface";
 
 export default function AppRoutes() {
   return (
-    <ReactRoutes>
+    <Routes>
       <Route
         path="/auth"
         element={
@@ -25,21 +21,7 @@ export default function AppRoutes() {
       >
         <Route path="sign-up" element={<SignUp />} />
         <Route path="sign-in" element={<SignIn />} />
-        <Route path="forgot-password" element={<ForgotPassword />} />
-        <Route path="reset-password" element={<ResetPassword />} />
-        <Route index element={<Navigate to={Routes.auth.sign_in} replace />} />
-      </Route>
-
-      {/* Dashboard routes */}
-      <Route
-        path="/dashboard/*"
-        element={
-          <ProtectedRoute loggedIn={true}>
-            <DashboardLayout />
-          </ProtectedRoute>
-        }
-      >
-        <Route index element={<DashboardHome />} />
+        <Route index element={<Navigate to="/auth/sign-in" replace />} />
       </Route>
 
       <Route
@@ -51,14 +33,12 @@ export default function AppRoutes() {
         }
       >
         <Route path="health" element={<AdminHealthPage />} />
-        <Route index element={<Navigate to={Routes.admin.health} replace />} />
+        <Route index element={<Navigate to={RoutePaths.admin.health} replace />} />
       </Route>
 
-      {/* Default redirect */}
-      <Route path="/" element={<Navigate to={Routes.auth.sign_in} replace />} />
+      <Route path="/" element={<Navigate to="/auth/sign-in" replace />} />
 
-      {/* Catch all */}
       <Route path="*" element={<Navigate to="/" replace />} />
-    </ReactRoutes>
+    </Routes>
   );
 }

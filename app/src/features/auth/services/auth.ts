@@ -16,10 +16,8 @@ export const signIn = async (
         const auth_response = response.data;
         return formatAuthUser(auth_response);
 
-    } catch (error: any) {
-        throw new Error(
-            error?.response?.data?.message || "Failed to sign in. Please try again.",
-        );
+    } catch (error) {
+        throw new Error("Failed to sign in. Please try again.");
     }
 };
 
@@ -32,10 +30,8 @@ export const signUp = async ({ email, password }: SignUpUser): Promise<LoggedInU
 
         const auth_response = response.data;
         return formatAuthUser(auth_response);
-    } catch (error: any) {
-        throw new Error(
-            error?.response?.data?.message || "Failed to sign up. Please try again.",
-        );
+    } catch (error) {
+        throw new Error("Failed to sign up. Please try again.");
     }
 };
 
@@ -57,25 +53,23 @@ export const adminLoginToAccount = async (account_uuid: string): Promise<LoggedI
     }
 };
 
-export const forgotPassword = async (email: string): Promise<void> => {
-    try {
-        await axiosInstance.post(ApiRoutes.auth.email.forgot_password, { email });
-    } catch (error: any) {
-        throw new Error(
-            error?.response?.data?.message || "Failed to send reset email. Please try again.",
-        );
-    }
-};
+// export const forgotPassword = async (email: string) => {
+//     try {
 
-export const resetPassword = async (token: string, password: string): Promise<void> => {
-    try {
-        await axiosInstance.post(ApiRoutes.auth.email.reset_password, { token, password });
-    } catch (error: any) {
-        throw new Error(
-            error?.response?.data?.message || "Failed to reset password. Please try again.",
-        );
-    }
-};
+//     } catch (error) {
+//         console.error("Error sending reset password email:", error);
+//         throw error;
+//     }
+// };
+
+// export const resetPassword = async (password: string) => {
+//     try {
+
+//     } catch (error) {
+//         console.error("Error resetting password:", error);
+//         throw error;
+//     }
+// };
 
 // export const updatePassword = async (
 //     email: string,

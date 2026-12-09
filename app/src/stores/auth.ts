@@ -1,5 +1,4 @@
 import type { LoggedInUser } from "@/features/user/interfaces/user.interface";
-import { Routes } from "@/routes/routes";
 import { create } from "zustand";
 import { devtools, persist } from "zustand/middleware";
 
@@ -39,7 +38,7 @@ export const useAuthStore = create<UserStore>()(
                 logout: () => {
                     set(initialValues);
                     localStorage.removeItem(STORE_KEY);
-                    window.location.href = Routes.auth.sign_in;
+                    window.location.href = "/auth/sign-in";
                 },
                 updateUser: async (user: Partial<LoggedInUser>) => {
                     set((state) => ({ ...state, ...user }));

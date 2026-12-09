@@ -1,28 +1,36 @@
-import { useState, forwardRef } from 'react';
-import { Eye, EyeOff } from 'lucide-react';
-import { Input } from './input';
-import { cn } from '@/lib/utils';
+import * as React from "react";
+import { IconEye, IconEyeOff } from "@tabler/icons-react";
+import { cn } from "@/lib/utils";
+import { Button } from "@/components/ui/button";
 
-type PasswordInputProps = Omit<React.InputHTMLAttributes<HTMLInputElement>, 'type'>;
+type PasswordInputProps = Omit<React.InputHTMLAttributes<HTMLInputElement>, "type">;
 
-const PasswordInput = forwardRef<HTMLInputElement, PasswordInputProps>(
-  ({ className, ...props }, ref) => {
-    const [show, setShow] = useState(false);
+const PasswordInput = React.forwardRef<HTMLInputElement, PasswordInputProps>(
+  ({ className, disabled, ...props }, ref) => {
+    const [showPassword, setShowPassword] = React.useState(false);
     return (
-      <div className="relative">
-        <Input ref={ref} type={show ? 'text' : 'password'} className={cn('pr-10', className)} {...props} />
-        <button
+      <div className={cn("relative rounded-md", className)}>
+        <input
+          type={showPassword ? "text" : "password"}
+          className="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-sm transition-colors file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
+          ref={ref}
+          disabled={disabled}
+          {...props}
+        />
+        <Button
           type="button"
-          onClick={() => setShow((v) => !v)}
-          tabIndex={-1}
-          className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300"
+          size="icon"
+          variant="ghost"
+          disabled={disabled}
+          className="absolute right-1 top-1/2 h-6 w-6 -translate-y-1/2 rounded-md text-muted-foreground"
+          onClick={() => setShowPassword((prev) => !prev)}
         >
-          {show ? <EyeOff size={16} /> : <Eye size={16} />}
-        </button>
+          {showPassword ? <IconEye size={18} /> : <IconEyeOff size={18} />}
+        </Button>
       </div>
     );
-  },
+  }
 );
-PasswordInput.displayName = 'PasswordInput';
+PasswordInput.displayName = "PasswordInput";
 
 export { PasswordInput };

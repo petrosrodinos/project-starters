@@ -1,6 +1,5 @@
 import type { FC } from "react";
-import { RefreshCw } from "lucide-react";
-import { Card } from "@heroui/react";
+import { IconRefresh } from "@tabler/icons-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useGetHealth } from "@/features/health/hooks/use-health";
 import {
@@ -9,13 +8,16 @@ import {
     type HealthCheckStatusType,
     type HealthResponse,
 } from "@/features/health/interfaces/health.interfaces";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
 
-const statusStyles: Record<HealthCheckStatusType, string> = {
-    [HealthCheckStatus.OK]: "bg-emerald-100 text-emerald-700",
-    [HealthCheckStatus.NOT_CONFIGURED]: "bg-gray-100 text-gray-600",
-    [HealthCheckStatus.DOWN]: "bg-red-100 text-red-700",
+const checkStatusVariant: Record<HealthCheckStatusType, "success" | "secondary" | "destructive"> = {
+    [HealthCheckStatus.OK]: "success",
+    [HealthCheckStatus.NOT_CONFIGURED]: "secondary",
+    [HealthCheckStatus.DOWN]: "destructive",
 };
 
 const formatDuration = (value?: number) => {
@@ -47,12 +49,6 @@ const formatUptime = (value?: number) => {
     return `${seconds}s`;
 };
 
-const StatusBadge = ({ status }: { status: HealthCheckStatusType }) => (
-    <span className={cn("rounded-full px-2.5 py-1 text-xs font-medium capitalize", statusStyles[status])}>
-        {status.replace("_", " ")}
-    </span>
-);
-
 const HealthStatusCard = ({
     title,
     description,
@@ -69,14 +65,16 @@ const HealthStatusCard = ({
     errorMessage?: string;
 }) => {
     if (isLoading) {
-        return <div className="h-44 rounded-xl border border-gray-200 bg-gray-100 animate-pulse" />;
+        return <Skeleton className="h-44 rounded-xl" />;
     }
 
     if (isError) {
         return (
-            <Card className="p-6">
-                <p className="text-base font-semibold text-gray-900">{title}</p>
-                <p className="mt-1 text-sm text-gray-500">{errorMessage ?? "Unable to load health status."}</p>
+            <Card>
+                <CardHeader>
+                    <CardTitle className="text-base">{title}</CardTitle>
+                    <CardDescription>{errorMessage ?? "Unable to load health status."}</CardDescription>
+                </CardHeader>
             </Card>
         );
     }
@@ -86,43 +84,40 @@ const HealthStatusCard = ({
     }
 
     return (
-        <Card className="p-6">
-            <div className="flex items-start justify-between gap-3">
-                <div>
-                    <p className="text-base font-semibold text-gray-900">{title}</p>
-                    <p className="mt-1 text-sm text-gray-500">{description}</p>
+        <Card>
+            <CardHeader className="pb-3">
+                <div className="flex items-center justify-between gap-3">
+                    <CardTitle className="text-base">{title}</CardTitle>
+                    <Badge variant={checkStatusVariant[data.status]}>{data.status.replace("_", " ")}</Badge>
                 </div>
-                <StatusBadge status={data.status} />
-            </div>
-
-            <div className="mt-5 space-y-3 text-sm">
-                <div className="flex items-center justify-between gap-4">
-                    <span className="text-gray-500">Last checked</span>
-                    <span className="font-medium text-gray-900">{new Date(data.timestamp).toLocaleString()}</span>
+                <CardDescription>{description}</CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-2 text-sm">
+                <div className="flex items-center justify-between">
+                    <span className="text-muted-foreground">Last checked</span>
+                    <span className="font-medium">{new Date(data.timestamp).toLocaleString()}</span>
                 </div>
-
                 {data.service === HealthServiceName.API ? (
                     <>
-                        <div className="flex items-center justify-between gap-4">
-                            <span className="text-gray-500">Uptime</span>
-                            <span className="font-medium text-gray-900">{formatUptime(data.uptime_ms)}</span>
+                        <div className="flex items-center justify-between">
+                            <span className="text-muted-foreground">Uptime</span>
+                            <span className="font-medium">{formatUptime(data.uptime_ms)}</span>
                         </div>
-                        <div className="flex items-center justify-between gap-4">
-                            <span className="text-gray-500">Uptime (ms)</span>
-                            <span className="font-medium text-gray-900">{data.uptime_ms.toLocaleString()} ms</span>
+                        <div className="flex items-center justify-between">
+                            <span className="text-muted-foreground">Uptime (ms)</span>
+                            <span className="font-medium">{data.uptime_ms.toLocaleString()} ms</span>
                         </div>
                     </>
                 ) : (
-                    <div className="flex items-center justify-between gap-4">
-                        <span className="text-gray-500">Response time</span>
-                        <span className="font-medium text-gray-900">{formatDuration(data.ms)}</span>
+                    <div className="flex items-center justify-between">
+                        <span className="text-muted-foreground">Response time</span>
+                        <span className="font-medium">{formatDuration(data.ms)}</span>
                     </div>
                 )}
-
                 {"message" in data && data.message ? (
-                    <div className="rounded-lg border border-gray-200 bg-gray-50 px-3 py-2 text-gray-600">{data.message}</div>
+                    <div className="rounded-md border border-border bg-muted/40 px-3 py-2 text-muted-foreground">{data.message}</div>
                 ) : null}
-            </div>
+            </CardContent>
         </Card>
     );
 };
@@ -143,11 +138,11 @@ const HealthPage: FC = () => {
         <div className="space-y-6">
             <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                 <div>
-                    <h1 className="text-2xl font-semibold text-gray-900">System Health</h1>
-                    <p className="mt-1 text-sm text-gray-500">Live status for the API and connected infrastructure.</p>
+                    <h1 className="text-2xl font-bold tracking-tight">System Health</h1>
+                    <p className="text-sm text-muted-foreground">Live status for the API and connected infrastructure.</p>
                 </div>
-                <Button variant="outline" className="w-auto" onClick={refreshAll} disabled={isFetching}>
-                    <RefreshCw className={cn("mr-2 h-4 w-4", isFetching && "animate-spin")} />
+                <Button variant="outline" onClick={refreshAll} disabled={isFetching}>
+                    <IconRefresh className={cn("mr-2 h-4 w-4", isFetching && "animate-spin")} />
                     Refresh
                 </Button>
             </div>

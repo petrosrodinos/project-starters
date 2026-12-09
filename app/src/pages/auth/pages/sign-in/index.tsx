@@ -1,36 +1,44 @@
 import type { FC } from "react";
-import { Card } from "@heroui/react";
+import { Card } from "@/components/ui/card";
 import { SignInForm } from "./components/sign-in-form";
 import { Link } from "react-router-dom";
-import { Routes } from "@/routes/routes";
 
 const Login: FC = () => {
   return (
-    <Card className="w-full max-w-md mx-auto p-8">
-      <div className="flex flex-col gap-1 text-left mb-6">
-        <p className="text-2xl font-semibold">Login</p>
-        <p className="text-sm text-muted">
-          Enter your email and password below to log into your account
+    <Card className="p-6 max-w-md mx-auto">
+      <div className="flex flex-col space-y-2 text-left">
+        <h1 className="text-2xl font-semibold tracking-tight">Login</h1>
+        <p className="text-sm text-muted-foreground">
+          Enter your username and password below <br />
+          to log into your account
         </p>
       </div>
-
       <SignInForm />
 
-      <div className="text-center text-sm mt-3">
-        <Link
-          to={Routes.auth.forgot_password}
-          className="text-muted underline underline-offset-4 hover:opacity-80"
-        >
+      {/* <div className="text-center text-sm mt-3">
+        <Link to="/auth/forgot-password" className="text-muted-foreground hover:text-primary">
           Forgot password?
         </Link>
-      </div>
+      </div> */}
 
-      <div className="text-center text-sm mt-4 text-muted">
+      <div className="text-center text-sm mt-3">
         Don&apos;t have an account?{" "}
-        <Link to={Routes.auth.sign_up} className="underline underline-offset-4 hover:opacity-80">
+        <Link to="/auth/sign-up" className="underline underline-offset-4">
           Sign up
         </Link>
       </div>
+
+      {/* <p className="mt-4 px-8 text-center text-sm text-muted-foreground">
+        By clicking login, you agree to our{" "}
+        <a href="/terms" className="underline underline-offset-4 hover:text-primary">
+          Terms of Service
+        </a>{" "}
+        and{" "}
+        <a href="/privacy" className="underline underline-offset-4 hover:text-primary">
+          Privacy Policy
+        </a>
+        .
+      </p> */}
     </Card>
   );
 };
